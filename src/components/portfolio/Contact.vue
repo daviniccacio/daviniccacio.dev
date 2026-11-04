@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-// Importação individual dos ícones da seção de contato (Tree-Shaking ativo)
-import { Github, Linkedin, Mail, MessageCircle, Send, CheckCircle2 } from 'lucide-vue-next'
+// Importação individual dos ícones da seção de contacto (Tree-Shaking ativo)
+import { Github, Linkedin, Mail, MessageCircle, Send, CheckCircle2, AlertCircle } from 'lucide-vue-next'
 import SectionLabel from '../ui/SectionLabel.vue'
 
-// Mapeamento dos canais de contato direto com os respetivos ícones
+// Mapeamento dos canais de contacto direto com os respetivos ícones
 const actions = [
   { label: "WhatsApp", href: "https://wa.me/5598985597868", Icon: MessageCircle, primary: true },
   { label: "Email", href: "mailto:daviniccacio@gmail.com", Icon: Mail },
@@ -19,32 +19,60 @@ const form = ref({
   message: '',
 })
 
-// Estados de feedback visual de envio
+// Estados reativos para gestão do envio da API
 const isSubmitting = ref(false)
 const isSent = ref(false)
+const errorMessage = ref('')
 
 /**
- * Manipula o envio do formulário de contato
+ * Manipula o envio real da mensagem via API do Web3Forms
  */
-const handleSubmit = () => {
-  // Validação simples dos campos obrigatórios
+const handleSubmit = async () => {
+  // Validação dos campos obrigatórios
   if (!form.value.name || !form.value.email || !form.value.message) return
 
   isSubmitting.value = true
+  errorMessage.value = ''
 
-  // Simulação de envio com temporizador
-  setTimeout(() => {
+  // Recupera a chave de acesso do ficheiro .env ou usa o valor padrão
+  const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || ''
+
+  try {
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        access_key: accessKey,
+        name: form.value.name,
+        email: form.value.email,
+        message: form.value.message,
+        subject: `Novo contacto no Portfólio de: ${form.value.name}`,
+        from_name: 'Portfólio Davi Nicacio'
+      })
+    })
+
+    const result = await response.json()
+
+    if (result.success) {
+      isSent.value = true
+      // Limpa os campos do formulário
+      form.value = { name: '', email: '', message: '' }
+
+      // Remove a mensagem de sucesso após 5 segundos
+      setTimeout(() => {
+        isSent.value = false
+      }, 5000)
+    } else {
+      errorMessage.value = result.message || 'Ocorreu um erro ao enviar. Tente novamente.'
+    }
+  } catch (error) {
+    errorMessage.value = 'Falha na ligação. Verifique a sua internet e tente novamente.'
+  } finally {
     isSubmitting.value = false
-    isSent.value = true
-    
-    // Reseta os campos do formulário
-    form.value = { name: '', email: '', message: '' }
-
-    // Oculta a mensagem de sucesso após 5 segundos
-    setTimeout(() => {
-      isSent.value = false
-    }, 5000)
-  }, 1000)
+  }
 }
 </script>
 
@@ -58,7 +86,7 @@ const handleSubmit = () => {
         
         <!-- Coluna Esquerda: Chamada e Botões Rápidos -->
         <div data-reveal class="reveal">
-          <SectionLabel>Contato</SectionLabel>
+          <SectionLabel>Contacto</SectionLabel>
           
           <h2 class="text-glow text-[clamp(2.5rem,7vw,5rem)] leading-[0.9] font-bold">
             Pronto para iniciar um novo projeto?
@@ -126,11 +154,18 @@ const handleSubmit = () => {
               ></textarea>
             </div>
 
+            <!-- Feedback de Erro -->
+            <div v-if="errorMessage" class="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400">
+              <AlertCircle class="size-4 shrink-0" />
+              <span>{{ errorMessage }}</span>
+            </div>
+
+            <!-- Botão de Submissão -->
             <button
               type="submit"
               :disabled="isSubmitting"
               aria-label="Enviar mensagem"
-              class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground shadow-lg transition-all hover:opacity-90 disabled:opacity-50"
+              class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground shadow-lg transition-all hover:opacity-90 disabled:opacity-50 cursor-pointer"
             >
               <template v-if="isSubmitting">
                 <span>Enviando...</span>
