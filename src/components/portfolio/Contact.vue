@@ -3,10 +3,10 @@ import { ref } from 'vue'
 // Importação individual dos ícones da seção de contato (Tree-Shaking ativo)
 import { Github, Linkedin, Mail, MessageCircle, Send, CheckCircle2 } from 'lucide-vue-next'
 import SectionLabel from '../ui/SectionLabel.vue'
-import { useTypewriter } from '../../composables/useTypewriter'
+// import { useTypewriter } from '../../composables/useTypewriter'
 
 // Composable reativo para simular efeito de dactilografia no título
-const typed = useTypewriter(["?", "!"])
+// const typed = useTypewriter(["?", "!"])
 
 // Mapeamento dos canais de contato direto com os respetivos ícones
 const actions = [
@@ -68,9 +68,7 @@ const currentYear = new Date().getFullYear()
           <SectionLabel>Contato</SectionLabel>
           
           <h2 class="text-glow text-[clamp(2.5rem,7vw,5rem)] leading-[0.9] font-bold">
-            Vamos
-            <br />
-            conversar{{ typed }}
+            Pronto para iniciar um novo projeto?
           </h2>
           
           <p class="mt-6 max-w-md text-muted-foreground">
