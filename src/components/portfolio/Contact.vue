@@ -3,10 +3,6 @@ import { ref } from 'vue'
 // Importação individual dos ícones da seção de contato (Tree-Shaking ativo)
 import { Github, Linkedin, Mail, MessageCircle, Send, CheckCircle2 } from 'lucide-vue-next'
 import SectionLabel from '../ui/SectionLabel.vue'
-// import { useTypewriter } from '../../composables/useTypewriter'
-
-// Composable reativo para simular efeito de dactilografia no título
-// const typed = useTypewriter(["?", "!"])
 
 // Mapeamento dos canais de contato direto com os respetivos ícones
 const actions = [
@@ -36,7 +32,7 @@ const handleSubmit = () => {
 
   isSubmitting.value = true
 
-  // Simulação de envio com temporizador (Pronto para integrar com Web3Forms ou Formspree)
+  // Simulação de envio com temporizador
   setTimeout(() => {
     isSubmitting.value = false
     isSent.value = true
@@ -50,9 +46,6 @@ const handleSubmit = () => {
     }, 5000)
   }, 1000)
 }
-
-// Ano atual dinâmico para o rodapé
-const currentYear = new Date().getFullYear()
 </script>
 
 <template>
@@ -155,13 +148,5 @@ const currentYear = new Date().getFullYear()
         </div>
       </div>
     </div>
-
-    <!-- Rodapé da Página -->
-    <footer class="border-t border-border">
-      <div class="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>© {{ currentYear }} Davi Nicacio de Oliveira Cunha. Todos os direitos reservados.</p>
-        <p class="font-mono">São Luís · MA · Brasil</p>
-      </div>
-    </footer>
   </section>
 </template>

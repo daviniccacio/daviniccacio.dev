@@ -6,6 +6,7 @@ import About from './components/portfolio/About.vue'
 import Timeline from './components/portfolio/Timeline.vue'
 import Projects from './components/portfolio/Projects.vue'
 import Contact from './components/portfolio/Contact.vue'
+import Footer from './components/portfolio/Footer.vue'
 
 // Componentes de usabilidade global
 import ScrollProgress from './components/ui/ScrollProgress.vue'
@@ -40,6 +41,7 @@ useReveal()
     </main>
 
     <!-- Botão flutuante para voltar ao topo -->
+     <Footer />
     <BackToTop />
   </div>
 </template>
