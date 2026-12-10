@@ -5,6 +5,10 @@ import { Menu, X, Palette, Languages } from 'lucide-vue-next'
 import { useTheme } from '../../composables/useTheme'
 import { useLocale } from '../../composables/useLocale'
 
+const emit = defineEmits<{
+  (e: 'navigate', path: string): void
+}>()
+
 // Importa a lógica de alternância de tema e idioma
 const { currentTheme, toggleTheme } = useTheme()
 const { currentLocale, toggleLocale, t } = useLocale()
@@ -46,6 +50,12 @@ const onScroll = () => {
     window.requestAnimationFrame(updateScrollState)
     ticking = true
   }
+}
+
+const handleLinksClick = (e: MouseEvent) => {
+  e.preventDefault()
+  open.value = false
+  emit('navigate', '/links')
 }
 
 // Configura os ouvintes de evento e o observador de interseção
@@ -100,7 +110,7 @@ onUnmounted(() => {
       </a>
 
       <!-- Menu Desktop -->
-      <ul class="hidden items-center gap-10 md:flex">
+      <ul class="hidden items-center gap-7 lg:gap-10 md:flex">
         <li v-for="link in t.nav.links" :key="link.href">
           <a
             :href="link.href"
@@ -112,6 +122,15 @@ onUnmounted(() => {
             "
           >
             {{ link.label }}
+          </a>
+        </li>
+        <li>
+          <a
+            href="/links"
+            @click="handleLinksClick"
+            class="text-sm text-muted-foreground transition-all duration-300 hover:text-foreground"
+          >
+            Links
           </a>
         </li>
       </ul>
@@ -140,8 +159,16 @@ onUnmounted(() => {
         >
           <!-- Animação do Ícone com Vue Transition -->
           <Transition name="icon-spin" mode="out-in">
-            <Palette v-if="currentTheme === 'normal'" key="sparkles" class="size-4 text-accent transition-transform duration-500 group-hover:rotate-180" />
-            <Palette v-else key="palette" class="size-4 transition-transform duration-500 group-hover:rotate-180" />
+            <Palette
+              v-if="currentTheme === 'normal'"
+              key="sparkles"
+              class="size-4 text-accent transition-transform duration-500 group-hover:rotate-180"
+            />
+            <Palette
+              v-else
+              key="palette"
+              class="size-4 transition-transform duration-500 group-hover:rotate-180"
+            />
           </Transition>
         </button>
 
@@ -207,6 +234,15 @@ onUnmounted(() => {
           @click="open = false"
         >
           {{ link.label }}
+        </a>
+      </li>
+      <li>
+        <a
+          href="/links"
+          class="block py-2.5 text-base text-muted-foreground transition-colors hover:text-accent"
+          @click="handleLinksClick"
+        >
+          Links
         </a>
       </li>
     </ul>

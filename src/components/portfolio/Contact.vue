@@ -9,10 +9,10 @@ const { t } = useLocale()
 
 // Mapeamento dos canais de contato direto com os respetivos ícones
 const actions = [
-  { label: "WhatsApp", href: "https://wa.me/5598985597868", Icon: MessageCircle, primary: true },
-  { label: "Email", href: "mailto:daviniccacio@gmail.com", Icon: Mail },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/daviniccacio", Icon: Linkedin },
-  { label: "GitHub", href: "https://github.com/daviniccacio", Icon: Github },
+  { label: 'WhatsApp', href: 'https://wa.me/5598985597868', Icon: MessageCircle, primary: true },
+  { label: 'Email', href: 'mailto:daviniccacio@gmail.com', Icon: Mail },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/daviniccacio', Icon: Linkedin },
+  { label: 'GitHub', href: 'https://github.com/daviniccacio', Icon: Github },
 ]
 
 // Estado reativo dos campos do formulário
@@ -50,19 +50,19 @@ const handleSubmit = async () => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        'Accept': 'application/json',
       },
       body: JSON.stringify({
         access_key: accessKey,
         // Configurações do cabeçalho do e-mail em português
         subject: `Nova Mensagem de Contato: ${form.value.name}`,
         from_name: 'Portfólio Davi Nicacio',
-        
+
         // Rótulos personalizados para forçar o e-mail em português
         'Nome do Remetente': form.value.name,
         'E-mail de Contato': form.value.email,
         'Mensagem Enviada': form.value.message,
-      })
+      }),
     })
 
     const result = await response.json()
@@ -94,15 +94,14 @@ const handleSubmit = async () => {
   >
     <div class="mx-auto max-w-6xl px-5 py-28 sm:px-8 sm:py-36">
       <div class="grid gap-14 lg:grid-cols-2">
-        
         <!-- Coluna Esquerda: Chamada e Botões Rápidos -->
         <div data-reveal class="reveal">
           <SectionLabel>{{ t.contact.label }}</SectionLabel>
-          
+
           <h2 class="text-glow text-[clamp(2.5rem,7vw,5rem)] leading-[0.9] font-bold">
             {{ t.contact.heading }}
           </h2>
-          
+
           <p class="mt-6 max-w-md text-muted-foreground">
             {{ t.contact.description }}
           </p>
@@ -130,11 +129,12 @@ const handleSubmit = async () => {
         <div data-reveal class="reveal rounded-3xl border border-border bg-surface/50 p-8 backdrop-blur-md">
           <form @submit.prevent="handleSubmit" class="flex flex-col gap-5">
             <div>
-              <label for="name" class="block font-mono text-xs text-muted-foreground uppercase">{{ t.contact.nameLabel }}</label>
+              <label for="name" class="block font-mono text-xs uppercase text-muted-foreground">{{ t.contact.nameLabel }}</label>
               <input
                 id="name"
                 v-model="form.name"
                 type="text"
+                autocomplete="name"
                 required
                 :placeholder="t.contact.namePlaceholder"
                 class="mt-2 w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-accent"
@@ -142,11 +142,12 @@ const handleSubmit = async () => {
             </div>
 
             <div>
-              <label for="email" class="block font-mono text-xs text-muted-foreground uppercase">{{ t.contact.emailLabel }}</label>
+              <label for="email" class="block font-mono text-xs uppercase text-muted-foreground">{{ t.contact.emailLabel }}</label>
               <input
                 id="email"
                 v-model="form.email"
                 type="email"
+                autocomplete="email"
                 required
                 :placeholder="t.contact.emailPlaceholder"
                 class="mt-2 w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-accent"
@@ -154,19 +155,23 @@ const handleSubmit = async () => {
             </div>
 
             <div>
-              <label for="message" class="block font-mono text-xs text-muted-foreground uppercase">{{ t.contact.messageLabel }}</label>
+              <label for="message" class="block font-mono text-xs uppercase text-muted-foreground">{{ t.contact.messageLabel }}</label>
               <textarea
                 id="message"
                 v-model="form.message"
                 required
                 rows="4"
                 :placeholder="t.contact.messagePlaceholder"
-                class="mt-2 w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-accent resize-none"
+                class="mt-2 w-full resize-none rounded-xl border border-border bg-background/60 px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-accent"
               ></textarea>
             </div>
 
             <!-- Feedback de Erro de Conexão ou API -->
-            <div v-if="errorMessage" class="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400">
+            <div
+              v-if="errorMessage"
+              aria-live="polite"
+              class="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400"
+            >
               <AlertCircle class="size-4 shrink-0" />
               <span>{{ errorMessage }}</span>
             </div>
@@ -176,7 +181,7 @@ const handleSubmit = async () => {
               type="submit"
               :disabled="isSubmitting"
               :aria-label="t.contact.sendAria"
-              class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground shadow-lg transition-all hover:opacity-90 disabled:opacity-50 cursor-pointer"
+              class="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground shadow-lg transition-all hover:opacity-90 disabled:opacity-50"
             >
               <template v-if="isSubmitting">
                 <span>{{ t.contact.sending }}</span>

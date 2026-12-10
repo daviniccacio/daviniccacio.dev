@@ -9,29 +9,34 @@ const { t } = useLocale()
 
 // Lista de redes sociais com os componentes de ícones associados
 const socials = [
-  { href: "https://github.com/daviniccacio", label: "GitHub", Icon: Github },
-  { href: "https://www.linkedin.com/in/daviniccacio", label: "LinkedIn", Icon: Linkedin },
-  { href: "https://www.instagram.com/daviniccacio", label: "Instagram", Icon: Instagram },
+  { href: 'https://github.com/daviniccacio', label: 'GitHub', Icon: Github },
+  { href: 'https://www.linkedin.com/in/daviniccacio', label: 'LinkedIn', Icon: Linkedin },
+  { href: 'https://www.instagram.com/daviniccacio', label: 'Instagram', Icon: Instagram }
 ]
 
-// Composable reativo que simula a dactilografia das palavras
-const typed = useTypewriter(["web", "desktop", "mobile"])
+const platforms = ['web', 'desktop', 'mobile']
+
+// Composable reativo que simula a datilografia das palavras
+const typed = useTypewriter(platforms)
 </script>
 
 <template>
   <section id="top" class="grain mesh-hero relative overflow-hidden">
     <div class="mx-auto flex min-h-svh max-w-6xl flex-col justify-center px-5 pt-28 pb-20 sm:px-8">
-      
       <!-- Badge de Localização com Bolinha Pulsante -->
       <p
         data-reveal
         class="reveal mb-6 inline-flex w-fit items-center gap-2.5 rounded-full border border-border bg-surface/60 px-3.5 py-1.5 text-xs text-muted-foreground backdrop-blur-sm"
       >
         <span class="relative flex size-2 items-center justify-center">
-          <span class="absolute inline-flex size-full animate-ping rounded-full bg-accent/60 opacity-75 duration-1000" />
-          <span class="relative inline-flex size-2 rounded-full bg-accent shadow-[0_0_8px_var(--accent-glow)]" />
+          <span
+            class="absolute inline-flex size-full animate-ping rounded-full bg-accent/60 opacity-75 duration-1000"
+          />
+          <span
+            class="relative inline-flex size-2 rounded-full bg-accent shadow-[0_0_8px_var(--accent-glow)]"
+          />
         </span>
-        
+
         {{ t.hero.location }}
       </p>
 
@@ -51,8 +56,13 @@ const typed = useTypewriter(["web", "desktop", "mobile"])
         </p>
 
         <!-- Texto Animado com Cursor -->
-        <p class="font-mono text-base text-accent sm:text-lg">
-          <span>{{ typed }}</span><span class="ml-1 inline-block h-[1.1em] w-0.5 translate-y-0.5 bg-accent align-middle animate-terminal-blink" />
+        <p class="min-h-7 font-mono text-base text-accent sm:text-lg">
+          <span class="sr-only">{{ platforms.join(', ') }}</span>
+          <span aria-hidden="true">{{ typed }}</span
+          ><span
+            aria-hidden="true"
+            class="ml-1 inline-block h-[1.1em] w-0.5 translate-y-0.5 bg-accent align-middle animate-terminal-blink"
+          />
         </p>
       </div>
 

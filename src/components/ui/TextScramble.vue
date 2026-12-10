@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 
 interface Props {
   text: string
@@ -50,6 +50,8 @@ const scramble = () => {
   }, props.speed)
 }
 
+watch(() => props.text, scramble)
+
 onMounted(() => {
   scramble()
 })
@@ -60,5 +62,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <span>{{ displayText }}</span>
+  <span>
+    <span class="sr-only">{{ text }}</span>
+    <span aria-hidden="true">{{ displayText }}</span>
+  </span>
 </template>

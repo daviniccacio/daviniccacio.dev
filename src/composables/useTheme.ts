@@ -2,14 +2,32 @@ import { ref, onMounted } from 'vue'
 
 export type ThemeMode = 'normal' | 'monochrome'
 
+const THEME_COLORS: Record<ThemeMode, string> = {
+  monochrome: '#fafafa',
+  normal: '#09090b'
+}
+
 const currentTheme = ref<ThemeMode>('monochrome')
 
+function updateThemeColorMeta(theme: ThemeMode) {
+  let metaThemeColor = document.querySelector('meta[name="theme-color"]')
+
+  if (!metaThemeColor) {
+    metaThemeColor = document.createElement('meta')
+    metaThemeColor.setAttribute('name', 'theme-color')
+    document.head.appendChild(metaThemeColor)
+  }
+
+  metaThemeColor.setAttribute('content', THEME_COLORS[theme])
+}
+
 export function useTheme() {
-  // Aplica o tema diretamente no atributo [data-theme] do HTML
+  // Aplica o tema diretamente no atributo [data-theme] do HTML e atualiza a barra do navegador
   const setTheme = (theme: ThemeMode) => {
     currentTheme.value = theme
     document.documentElement.setAttribute('data-theme', theme)
     localStorage.setItem('portfolio-theme', theme)
+    updateThemeColorMeta(theme)
   }
 
   // Alterna o tema com o efeito circular expansivo
@@ -19,7 +37,7 @@ export function useTheme() {
     // Se o navegador não suportar View Transitions ou não houver evento de clique, altera diretamente
     if (!document.startViewTransition || !event) {
       setTheme(nextTheme)
-      return;
+      return
     }
 
     // Pega as coordenadas X e Y do clique no botão
@@ -58,8 +76,8 @@ export function useTheme() {
   }
 
   onMounted(() => {
-    const savedTheme = localStorage.getItem('portfolio-theme') as ThemeMode | null
-    if (savedTheme) {
+    const savedTheme = localStorage.getItem('portfolio-theme')
+    if (savedTheme === 'normal' || savedTheme === 'monochrome') {
       setTheme(savedTheme)
     } else {
       setTheme('monochrome')

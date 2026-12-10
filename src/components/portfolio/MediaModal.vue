@@ -12,6 +12,7 @@ export type MediaItem = {
   type: 'image' | 'video'
   src: string
   alt?: string
+  poster?: string
 }
 
 interface MediaModalProps {
@@ -30,6 +31,7 @@ const emit = defineEmits<{
 
 // Estado reativo do índice da mídia visualizada no momento
 const index = ref(0)
+const dialogRef = ref<HTMLElement | null>(null)
 const closeButtonRef = ref<HTMLButtonElement | null>(null)
 let previousActiveElement: HTMLElement | null = null
 
@@ -47,9 +49,54 @@ const goNext = () => {
   index.value = index.value === props.media.length - 1 ? 0 : index.value + 1
 }
 
-// Atalhos de teclado (Setas direcionais e tecla ESC)
+// Mantém a navegação por Tab / Shift+Tab presa dentro do modal aberto
+const trapFocus = (e: KeyboardEvent) => {
+  const container = dialogRef.value
+  if (!container) return
+
+  const focusableSelectors = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    'video[controls]',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(', ')
+
+  const focusableElements = Array.from(
+    container.querySelectorAll<HTMLElement>(focusableSelectors)
+  ).filter((el) => el.offsetParent !== null || el.getClientRects().length > 0)
+
+  if (focusableElements.length === 0) {
+    e.preventDefault()
+    return
+  }
+
+  const firstElement = focusableElements[0]!
+  const lastElement = focusableElements[focusableElements.length - 1]!
+  const activeElement = document.activeElement as HTMLElement | null
+
+  if (e.shiftKey) {
+    if (activeElement === firstElement || !container.contains(activeElement)) {
+      e.preventDefault()
+      lastElement.focus()
+    }
+  } else {
+    if (activeElement === lastElement || !container.contains(activeElement)) {
+      e.preventDefault()
+      firstElement.focus()
+    }
+  }
+}
+
+// Atalhos de teclado (Tab, Setas direcionais e tecla ESC)
 const handleKeyDown = (e: KeyboardEvent) => {
   if (!props.isOpen) return
+  if (e.key === 'Tab') {
+    trapFocus(e)
+    return
+  }
   if (e.key === 'Escape') emit('close')
   if (e.key === 'ArrowRight') goNext()
   if (e.key === 'ArrowLeft') goPrev()
@@ -95,6 +142,7 @@ onUnmounted(() => {
       @click.self="emit('close')"
     >
       <div
+        ref="dialogRef"
         role="dialog"
         aria-modal="true"
         aria-labelledby="media-modal-title"
@@ -104,7 +152,10 @@ onUnmounted(() => {
         <div class="flex items-center justify-between border-b border-border px-6 py-4">
           <div class="flex items-center gap-2">
             <h3 id="media-modal-title" class="font-display text-lg font-semibold">{{ title }}</h3>
-            <span v-if="hasMedia" class="rounded-full bg-border/60 px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
+            <span
+              v-if="hasMedia"
+              class="rounded-full bg-border/60 px-2.5 py-0.5 font-mono text-xs text-muted-foreground"
+            >
               {{ index + 1 }} / {{ media.length }}
             </span>
           </div>
@@ -112,7 +163,7 @@ onUnmounted(() => {
             ref="closeButtonRef"
             type="button"
             :aria-label="t.modal.close"
-            class="rounded-full p-2 text-muted-foreground transition-colors hover:bg-border/60 hover:text-foreground cursor-pointer"
+            class="cursor-pointer rounded-full p-2 text-muted-foreground transition-colors hover:bg-border/60 hover:text-foreground"
             @click="emit('close')"
           >
             <X class="size-5" />
@@ -120,7 +171,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Área de Exibição Principal de Mídia -->
-        <div class="relative flex aspect-16/10 items-center justify-center bg-black/30 overflow-hidden">
+        <div class="relative flex aspect-16/10 items-center justify-center overflow-hidden bg-black/30">
           <template v-if="current">
             <!-- Renderiza Imagem -->
             <img
@@ -135,6 +186,8 @@ onUnmounted(() => {
               v-else-if="current.type === 'video'"
               :key="'vid-' + current.src"
               :src="current.src"
+              :poster="current.poster"
+              preload="metadata"
               controls
               autoplay
               loop
@@ -152,7 +205,7 @@ onUnmounted(() => {
             <button
               type="button"
               :aria-label="t.modal.prev"
-              class="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2.5 text-white backdrop-blur-sm transition-all hover:bg-black/90 hover:scale-110 cursor-pointer"
+              class="absolute top-1/2 left-4 -translate-y-1/2 cursor-pointer rounded-full bg-black/60 p-2.5 text-white backdrop-blur-sm transition-all hover:scale-110 hover:bg-black/90"
               @click="goPrev"
             >
               <ChevronLeft class="size-5" />
@@ -160,7 +213,7 @@ onUnmounted(() => {
             <button
               type="button"
               :aria-label="t.modal.next"
-              class="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2.5 text-white backdrop-blur-sm transition-all hover:bg-black/90 hover:scale-110 cursor-pointer"
+              class="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer rounded-full bg-black/60 p-2.5 text-white backdrop-blur-sm transition-all hover:scale-110 hover:bg-black/90"
               @click="goNext"
             >
               <ChevronRight class="size-5" />
@@ -169,17 +222,27 @@ onUnmounted(() => {
         </div>
 
         <!-- Barra de Miniaturas (Thumbnails) -->
-        <div v-if="hasMedia && media.length > 1" class="flex items-center justify-center gap-2 border-t border-border bg-background/50 p-3 overflow-x-auto">
+        <div
+          v-if="hasMedia && media.length > 1"
+          class="flex items-center justify-center gap-2 overflow-x-auto border-t border-border bg-background/50 p-3"
+        >
           <button
             v-for="(item, idx) in media"
             :key="idx"
             type="button"
             :aria-label="`${t.modal.thumbLabel} ${idx + 1}`"
-            class="relative h-12 w-16 overflow-hidden rounded-lg border-2 transition-all shrink-0 cursor-pointer"
-            :class="idx === index ? 'border-accent scale-105' : 'border-transparent opacity-50 hover:opacity-100'"
+            class="relative h-12 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 transition-all"
+            :class="
+              idx === index ? 'scale-105 border-accent' : 'border-transparent opacity-50 hover:opacity-100'
+            "
             @click="index = idx"
           >
-            <img v-if="item.type === 'image'" :src="item.src" :alt="item.alt || `Miniatura ${idx + 1}`" class="h-full w-full object-cover" />
+            <img
+              v-if="item.type === 'image'"
+              :src="item.src"
+              :alt="item.alt || `Miniatura ${idx + 1}`"
+              class="h-full w-full object-cover"
+            />
             <div v-else class="flex h-full w-full items-center justify-center bg-zinc-800 text-white">
               <Play class="size-4 fill-white" />
             </div>

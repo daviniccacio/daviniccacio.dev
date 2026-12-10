@@ -93,7 +93,12 @@ const projects = computed<Project[]>(() => {
         },
       ],
       media: [
-        { type: 'video', src: '/projects/treinopesadoapp/TreinoPesadoAppVideo.mp4', alt: items.treinoApp.mediaAlts[0] },
+        {
+          type: 'video',
+          src: '/projects/treinopesadoapp/TreinoPesadoAppVideo.mp4',
+          alt: items.treinoApp.mediaAlts[0],
+          poster: '/projects/treinopesadoapp/apptreinopesado.webp',
+        },
         { type: 'image', src: '/projects/treinopesadoapp/apptreinopesado.webp', alt: items.treinoApp.mediaAlts[1] },
       ],
     },
@@ -123,9 +128,8 @@ const filteredProjects = computed(() => {
   return projects.value.filter((p) => p.category === selectedCategory.value)
 })
 
-// Estado de controle da galeria exibida no modal
-const activeIndex = ref<number | null>(null)
-const activeProject = computed(() => (activeIndex.value !== null ? filteredProjects.value[activeIndex.value] : null))
+// Referência direta ao projeto aberto no modal de galeria
+const activeProject = ref<Project | null>(null)
 </script>
 
 <template>
@@ -144,7 +148,7 @@ const activeProject = computed(() => (activeIndex.value !== null ? filteredProje
           :key="cat.value"
           type="button"
           @click="selectedCategory = cat.value"
-          class="rounded-xl px-4 py-2 font-display text-xs font-medium tracking-wide transition-all cursor-pointer"
+          class="cursor-pointer rounded-xl px-4 py-2 font-display text-xs font-medium tracking-wide transition-all"
           :class="
             selectedCategory === cat.value
               ? 'bg-accent text-accent-foreground shadow-md'
@@ -166,7 +170,7 @@ const activeProject = computed(() => (activeIndex.value !== null ? filteredProje
         :style="{ transitionDelay: `${i * 60}ms` }"
       >
         <!-- Capa do Projeto -->
-        <div class="overflow-hidden border-b border-border object-contain relative">
+        <div class="relative overflow-hidden border-b border-border object-contain">
           <img
             :src="p.image"
             :alt="`${t.projects.previewAltPrefix} ${p.title}`"
@@ -188,14 +192,14 @@ const activeProject = computed(() => (activeIndex.value !== null ? filteredProje
         <div class="flex flex-1 flex-col p-6">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-display text-xl font-semibold">{{ p.title }}</h3>
-            
+
             <!-- Badge de Categoria -->
             <span class="rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 font-display text-[10px] font-bold tracking-wider uppercase text-accent">
               {{ p.category }}
             </span>
           </div>
 
-          <p class="mt-3 flex-1 text-sm text-muted-foreground leading-relaxed">{{ p.description }}</p>
+          <p class="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">{{ p.description }}</p>
 
           <!-- Tags de Tecnologia -->
           <ul class="mt-5 flex flex-wrap gap-2">
@@ -224,8 +228,8 @@ const activeProject = computed(() => (activeIndex.value !== null ? filteredProje
 
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 font-display text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
-              @click="activeIndex = i"
+              class="inline-flex cursor-pointer items-center gap-1.5 font-display text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              @click="activeProject = p"
               :aria-label="t.projects.viewGalleryAria"
             >
               <Images class="size-4" />
@@ -241,7 +245,7 @@ const activeProject = computed(() => (activeIndex.value !== null ? filteredProje
       :is-open="activeProject !== null"
       :title="activeProject?.title ?? ''"
       :media="activeProject?.media ?? []"
-      @close="activeIndex = null"
+      @close="activeProject = null"
     />
   </section>
 </template>
