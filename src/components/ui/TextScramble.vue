@@ -13,7 +13,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()'
-const displayText = ref('')
+const displayText = ref(props.text)
 let intervalId: ReturnType<typeof setInterval> | null = null
 
 const scramble = () => {
@@ -24,7 +24,7 @@ const scramble = () => {
 
   if (intervalId) clearInterval(intervalId)
 
-  intervalId = setInterval(() => {
+  const updateFrame = () => {
     displayText.value = targetText
       .split('')
       .map((char, index) => {
@@ -35,8 +35,13 @@ const scramble = () => {
         return charset[Math.floor(Math.random() * charset.length)]
       })
       .join('')
+  }
 
+  updateFrame()
+
+  intervalId = setInterval(() => {
     iteration++
+    updateFrame()
 
     if (iteration >= maxIterations) {
       displayText.value = targetText

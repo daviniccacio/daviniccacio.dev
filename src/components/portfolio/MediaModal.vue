@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 // Importação individual dos ícones da galeria (Tree-Shaking)
 import { X, ChevronLeft, ChevronRight, ImageOff, Play } from 'lucide-vue-next'
+import { pauseLenis, resumeLenis } from '../../composables/useLenis'
+import { useLocale } from '../../composables/useLocale'
+
+const { t } = useLocale()
 
 // Definindo os tipos aceitos para os itens da galeria
 export type MediaItem = {
@@ -26,6 +30,8 @@ const emit = defineEmits<{
 
 // Estado reativo do índice da mídia visualizada no momento
 const index = ref(0)
+const closeButtonRef = ref<HTMLButtonElement | null>(null)
+let previousActiveElement: HTMLElement | null = null
 
 const hasMedia = computed(() => props.media.length > 0)
 const current = computed(() => (hasMedia.value ? props.media[index.value] : null))
@@ -49,15 +55,22 @@ const handleKeyDown = (e: KeyboardEvent) => {
   if (e.key === 'ArrowLeft') goPrev()
 }
 
-// Reseta o índice e controla a rolagem do corpo da página ao abrir/fechar o modal
+// Reseta o índice, pausa o Lenis e gerencia o foco ao abrir/fechar o modal
 watch(
   () => props.isOpen,
-  (newVal) => {
+  async (newVal) => {
     if (newVal) {
       index.value = 0
-      document.body.style.overflow = 'hidden' // Desativa a rolagem da página de fundo
+      previousActiveElement = document.activeElement as HTMLElement | null
+      document.body.style.overflow = 'hidden'
+      pauseLenis()
+      await nextTick()
+      closeButtonRef.value?.focus()
     } else {
-      document.body.style.overflow = '' // Restaura a rolagem normal
+      document.body.style.overflow = ''
+      resumeLenis()
+      previousActiveElement?.focus()
+      previousActiveElement = null
     }
   }
 )
@@ -68,7 +81,8 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeyDown)
-  document.body.style.overflow = '' // Restaura a rolagem ao desmontar o componente
+  document.body.style.overflow = ''
+  resumeLenis()
 })
 </script>
 
@@ -76,22 +90,29 @@ onUnmounted(() => {
   <Teleport to="body">
     <div
       v-if="isOpen"
+      data-lenis-prevent
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md transition-opacity"
       @click.self="emit('close')"
     >
-      <div class="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="media-modal-title"
+        class="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-2xl"
+      >
         <!-- Cabeçalho do Modal -->
         <div class="flex items-center justify-between border-b border-border px-6 py-4">
           <div class="flex items-center gap-2">
-            <h3 class="font-display text-lg font-semibold">{{ title }}</h3>
+            <h3 id="media-modal-title" class="font-display text-lg font-semibold">{{ title }}</h3>
             <span v-if="hasMedia" class="rounded-full bg-border/60 px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
               {{ index + 1 }} / {{ media.length }}
             </span>
           </div>
           <button
+            ref="closeButtonRef"
             type="button"
-            aria-label="Fechar galeria"
-            class="rounded-full p-2 text-muted-foreground transition-colors hover:bg-border/60 hover:text-foreground"
+            :aria-label="t.modal.close"
+            class="rounded-full p-2 text-muted-foreground transition-colors hover:bg-border/60 hover:text-foreground cursor-pointer"
             @click="emit('close')"
           >
             <X class="size-5" />
@@ -123,23 +144,23 @@ onUnmounted(() => {
 
           <div v-else class="flex flex-col items-center gap-2 text-muted-foreground">
             <ImageOff class="size-10" />
-            <p class="text-sm">Nenhuma mídia disponível para este projeto.</p>
+            <p class="text-sm">{{ t.modal.empty }}</p>
           </div>
 
           <!-- Botões de Navegação -->
           <template v-if="hasMedia && media.length > 1">
             <button
               type="button"
-              aria-label="Mídia anterior"
-              class="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2.5 text-white backdrop-blur-sm transition-all hover:bg-black/90 hover:scale-110"
+              :aria-label="t.modal.prev"
+              class="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2.5 text-white backdrop-blur-sm transition-all hover:bg-black/90 hover:scale-110 cursor-pointer"
               @click="goPrev"
             >
               <ChevronLeft class="size-5" />
             </button>
             <button
               type="button"
-              aria-label="Próxima mídia"
-              class="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2.5 text-white backdrop-blur-sm transition-all hover:bg-black/90 hover:scale-110"
+              :aria-label="t.modal.next"
+              class="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2.5 text-white backdrop-blur-sm transition-all hover:bg-black/90 hover:scale-110 cursor-pointer"
               @click="goNext"
             >
               <ChevronRight class="size-5" />
@@ -153,8 +174,8 @@ onUnmounted(() => {
             v-for="(item, idx) in media"
             :key="idx"
             type="button"
-            :aria-label="`Ver mídia ${idx + 1}`"
-            class="relative h-12 w-16 overflow-hidden rounded-lg border-2 transition-all shrink-0"
+            :aria-label="`${t.modal.thumbLabel} ${idx + 1}`"
+            class="relative h-12 w-16 overflow-hidden rounded-lg border-2 transition-all shrink-0 cursor-pointer"
             :class="idx === index ? 'border-accent scale-105' : 'border-transparent opacity-50 hover:opacity-100'"
             @click="index = idx"
           >

@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, type Component } from 'vue'
 // Importação individual dos ícones da seção de projetos (Tree-Shaking ativo)
-import { ArrowUpRight, Github, Images } from 'lucide-vue-next'
+import { ArrowUpRight, Github, Images, Store } from 'lucide-vue-next'
 import SectionLabel from '../ui/SectionLabel.vue'
 import MediaModal, { type MediaItem } from './MediaModal.vue'
+import { useLocale } from '../../composables/useLocale'
+
+const { t } = useLocale()
 
 // Definição das categorias aceitas no filtro
 type Category = 'todos' | 'web' | 'mobile' | 'desktop'
@@ -14,97 +17,110 @@ interface Project {
   image: string
   description: string
   category: Category
+  badge?: string
   tags: string[]
-  links: { label: string; href: string; icon: any }[]
+  links: { label: string; href: string; icon: Component }[]
   media: MediaItem[]
 }
 
 const selectedCategory = ref<Category>('todos')
 
-const categories: { label: string; value: Category }[] = [
-  { label: 'Todos', value: 'todos' },
-  { label: 'Web', value: 'web' },
-  { label: 'Mobile', value: 'mobile' },
-  { label: 'Desktop', value: 'desktop' },
-]
+const categories = computed<{ label: string; value: Category }[]>(() => [
+  { label: t.value.projects.categories.todos, value: 'todos' },
+  { label: t.value.projects.categories.web, value: 'web' },
+  { label: t.value.projects.categories.mobile, value: 'mobile' },
+  { label: t.value.projects.categories.desktop, value: 'desktop' },
+])
 
 // Lista de trabalhos desenvolvidos com imagens WebP e links tipados
-const projects: Project[] = [
-  {
-    title: "PomodoroApp",
-    image: "/projects/pomodoro/pomodoroapp.webp",
-    description: "App desktop de produtividade baseado na técnica Pomodoro, com timers configuráveis e interface minimalista.",
-    category: "desktop",
-    tags: ["Electron", "JavaScript", "Tailwind CSS"],
-    links: [
-      { label: "Ver Projeto", href: "https://github.com/daviniccacio/PomodoroApp", icon: Github }
-    ],
-    media: [
-      { type: "image", src: "/projects/pomodoro/pomodoroapp.webp", alt: "Tela principal do PomodoroApp" },
-    ],
-  },
-  {
-    title: "Horda Crossfit",
-    image: "/projects/hordacross/sitehordacross.webp",
-    description: "Landing page institucional responsiva para um centro de treinamento crossfit, com planos, modalidades e grade de horários.",
-    category: "web",
-    tags: ["HTML5", "Tailwind CSS", "JavaScript"],
-    links: [
-      { label: "Ver site", href: "https://horda-cross-website.vercel.app", icon: ArrowUpRight }
-    ],
-    media: [
-      { type: "image", src: "/projects/hordacross/sitehordacross.webp", alt: "Página inicial do site Horda Crossfit" }
-    ],
-  },
-  {
-    title: "Kashio",
-    image: "/projects/kashio/kashio.webp",
-    description: "Um sistema web completo, moderno e responsivo para controle e planejamento financeiro pessoal ou empresarial.",
-    category: "web",
-    tags: ["React", "Tailwind CSS", "Vite"],
-    links: [
-      { label: "Ver Projeto", href: "https://github.com/daviniccacio/Kashio", icon: Github }
-    ],
-    media: [
-      { type: "image", src: "/projects/kashio/kashio.webp", alt: "Página inicial do Kashio" },
-      { type: "image", src: "/projects/kashio/kashio1.webp", alt: "Gráficos e relatórios de fluxo de caixa" },
-      { type: "image", src: "/projects/kashio/kashio2.webp", alt: "Lançamento de despesas e receitas" }
-    ],
-  },
-  {
-    title: "Treino Pesado App",
-    image: "/projects/treinopesadoapp/apptreinopesado.webp",
-    description: "Aplicativo Mobile com intuito de visualização e demonstração de exercícios físicos e também criação de treinos para alunos.",
-    category: "mobile",
-    tags: ["React Native", "Nativewind", "TypeScript"],
-    links: [
-      { label: "Ver Projeto", href: "https://github.com/daviniccacio/TreinoPesadoApp", icon: Github },
-      { label: "Ver Aplicativo", href: "https://play.google.com/store/apps/details?id=com.daviniccacio.treinopesado", icon: ArrowUpRight }
-    ],
-    media: [
-      { type: "video", src: "/projects/treinopesadoapp/TreinoPesadoAppVideo.mp4", alt: "Demonstração em vídeo da execução do treino" },
-      { type: "image", src: "/projects/treinopesadoapp/apptreinopesado.webp", alt: "Listagem de treinos no app mobile" }
-    ],
-  },
-  {
-    title: "Website Treino Pesado Academia",
-    image: "/projects/sitetreinopesadoacademia/sitetreinopesadoacademia.webp",
-    description: "Website institucional responsivo para uma academia de musculação, com informações sobre planos, horários e modalidades.",
-    category: "web",
-    tags: ["Vue", "Tailwind CSS", "Vite"],
-    links: [
-      { label: "Ver Site", href: "https://treinopesadoacademia.com.br", icon: ArrowUpRight },
-    ],
-    media: [
-      { type: "image", src: "/projects/sitetreinopesadoacademia/sitetreinopesadoacademia.webp", alt: "Listagem de treinos no site" }
-    ],
-  },
-]
+const projects = computed<Project[]>(() => {
+  const items = t.value.projects.items
+  return [
+    {
+      title: 'PomodoroApp',
+      image: '/projects/pomodoro/pomodoroapp.webp',
+      description: items.pomodoro.description,
+      category: 'desktop',
+      tags: ['Electron', 'JavaScript', 'Tailwind CSS'],
+      links: [
+        { label: items.pomodoro.links.repo, href: 'https://github.com/daviniccacio/PomodoroApp', icon: Github },
+      ],
+      media: [
+        { type: 'image', src: '/projects/pomodoro/pomodoroapp.webp', alt: items.pomodoro.mediaAlts[0] },
+      ],
+    },
+    {
+      title: 'Horda Crossfit',
+      image: '/projects/hordacross/sitehordacross.webp',
+      description: items.horda.description,
+      category: 'web',
+      tags: ['HTML5', 'Tailwind CSS', 'JavaScript'],
+      links: [
+        { label: items.horda.links.site, href: 'https://horda-cross-website.vercel.app', icon: ArrowUpRight },
+      ],
+      media: [
+        { type: 'image', src: '/projects/hordacross/sitehordacross.webp', alt: items.horda.mediaAlts[0] },
+      ],
+    },
+    {
+      title: 'Kashio',
+      image: '/projects/kashio/kashio.webp',
+      description: items.kashio.description,
+      category: 'web',
+      tags: ['React', 'Tailwind CSS', 'Vite'],
+      links: [
+        { label: items.kashio.links.repo, href: 'https://github.com/daviniccacio/Kashio', icon: Github },
+      ],
+      media: [
+        { type: 'image', src: '/projects/kashio/kashio.webp', alt: items.kashio.mediaAlts[0] },
+        { type: 'image', src: '/projects/kashio/kashio1.webp', alt: items.kashio.mediaAlts[1] },
+        { type: 'image', src: '/projects/kashio/kashio2.webp', alt: items.kashio.mediaAlts[2] },
+      ],
+    },
+    {
+      title: 'Treino Pesado App',
+      image: '/projects/treinopesadoapp/apptreinopesado.webp',
+      description: items.treinoApp.description,
+      category: 'mobile',
+      badge: items.treinoApp.badge,
+      tags: ['React Native', 'Nativewind', 'TypeScript'],
+      links: [
+        { label: items.treinoApp.links.repo, href: 'https://github.com/daviniccacio/TreinoPesadoApp', icon: Github },
+        {
+          label: items.treinoApp.links.store,
+          href: 'https://play.google.com/store/apps/details?id=com.daviniccacio.treinopesado',
+          icon: Store,
+        },
+      ],
+      media: [
+        { type: 'video', src: '/projects/treinopesadoapp/TreinoPesadoAppVideo.mp4', alt: items.treinoApp.mediaAlts[0] },
+        { type: 'image', src: '/projects/treinopesadoapp/apptreinopesado.webp', alt: items.treinoApp.mediaAlts[1] },
+      ],
+    },
+    {
+      title: 'Website Treino Pesado Academia',
+      image: '/projects/sitetreinopesadoacademia/sitetreinopesadoacademia.webp',
+      description: items.treinoSite.description,
+      category: 'web',
+      tags: ['Vue', 'Tailwind CSS', 'Vite'],
+      links: [
+        { label: items.treinoSite.links.site, href: 'https://treinopesadoacademia.com.br', icon: ArrowUpRight },
+      ],
+      media: [
+        {
+          type: 'image',
+          src: '/projects/sitetreinopesadoacademia/sitetreinopesadoacademia.webp',
+          alt: items.treinoSite.mediaAlts[0],
+        },
+      ],
+    },
+  ]
+})
 
 // Propriedade computada para filtrar os projetos dinamicamente pela aba selecionada
 const filteredProjects = computed(() => {
-  if (selectedCategory.value === 'todos') return projects
-  return projects.filter((p) => p.category === selectedCategory.value)
+  if (selectedCategory.value === 'todos') return projects.value
+  return projects.value.filter((p) => p.category === selectedCategory.value)
 })
 
 // Estado de controle da galeria exibida no modal
@@ -117,8 +133,8 @@ const activeProject = computed(() => (activeIndex.value !== null ? filteredProje
     <!-- Cabeçalho da Seção e Abas de Filtro -->
     <div data-reveal class="reveal flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <SectionLabel>Projetos</SectionLabel>
-        <h2 class="max-w-lg text-4xl font-bold sm:text-5xl">Trabalhos selecionados.</h2>
+        <SectionLabel>{{ t.projects.label }}</SectionLabel>
+        <h2 class="max-w-lg text-4xl font-bold sm:text-5xl">{{ t.projects.heading }}</h2>
       </div>
 
       <!-- Abas de Categoria -->
@@ -141,24 +157,31 @@ const activeProject = computed(() => (activeIndex.value !== null ? filteredProje
     </div>
 
     <!-- Grade de Cartões de Projetos -->
-    <div class="mt-12 flex flex-wrap gap-6">
+    <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
       <article
         v-for="(p, i) in filteredProjects"
         :key="p.title"
         data-reveal
-        class="reveal group flex flex-col flex-1 min-w-75 sm:min-w-[320px] lg:max-w-[calc(50%-12px)] overflow-hidden rounded-3xl border border-border bg-surface/50 transition-all duration-500 hover:-translate-y-1 hover:border-accent/40"
+        class="reveal group flex flex-col overflow-hidden rounded-3xl border border-border bg-surface/50 transition-all duration-500 hover:-translate-y-1 hover:border-accent/40"
         :style="{ transitionDelay: `${i * 60}ms` }"
       >
         <!-- Capa do Projeto -->
         <div class="overflow-hidden border-b border-border object-contain relative">
           <img
             :src="p.image"
-            :alt="`Prévia do projeto ${p.title}`"
+            :alt="`${t.projects.previewAltPrefix} ${p.title}`"
             loading="lazy"
             width="1280"
             height="800"
             class="aspect-16/10 w-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
+          <span
+            v-if="p.badge"
+            class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-background/85 px-3 py-1 font-mono text-[11px] font-medium text-accent backdrop-blur-md"
+          >
+            <Store class="size-3.5" />
+            {{ p.badge }}
+          </span>
         </div>
 
         <!-- Conteúdo do Cartão -->
@@ -203,10 +226,10 @@ const activeProject = computed(() => (activeIndex.value !== null ? filteredProje
               type="button"
               class="inline-flex items-center gap-1.5 font-display text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground cursor-pointer"
               @click="activeIndex = i"
-              aria-label="Ver galeria de mídias do projeto"
+              :aria-label="t.projects.viewGalleryAria"
             >
               <Images class="size-4" />
-              Ver galeria ({{ p.media.length }})
+              {{ t.projects.viewGallery }} ({{ p.media.length }})
             </button>
           </div>
         </div>

@@ -4,8 +4,21 @@
     <meta charset="UTF-8" />
 
     <!-- Configuração do Favicon -->
-    <link rel="icon" type="image/png" href="/img/icon_portfolio.png" />
-    <link rel="png" type="image/x-icon" href="/img/icon_portfolio.ico" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/img/icon_portfolio.png" />
+    <link rel="icon" type="image/x-icon" href="/img/icon_portfolio.ico" />
+    <link rel="apple-touch-icon" href="/img/icon_portfolio.png" />
+
+    <!-- Aplica tema e idioma antes da primeira renderização para evitar flash visual -->
+    <script>
+      ;(function () {
+        var theme = localStorage.getItem('portfolio-theme') || 'monochrome'
+        document.documentElement.setAttribute('data-theme', theme)
+        var locale = localStorage.getItem('portfolio-locale')
+        if (locale === 'en' || locale === 'pt') {
+          document.documentElement.lang = locale === 'pt' ? 'pt-BR' : 'en'
+        }
+      })()
+    </script>
 
     <!-- Configurações para Responsividade e Renderização -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,7 +47,7 @@
       property="og:description"
       content="Construo interfaces eficientes, responsivas e intuitivas para web, desktop e mobile."
     />
-    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image" content="https://daviniccacio.dev/og-image.png" />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
@@ -47,7 +60,7 @@
       property="twitter:description"
       content="Construo interfaces eficientes, responsivas e intuitivas para web, desktop e mobile."
     />
-    <meta property="twitter:image" content="/og-image.png" />
+    <meta property="twitter:image" content="https://daviniccacio.dev/og-image.png" />
 
     <!-- 1. Preconnect: Prepara a conexão DNS e TLS com os servidores de fontes do Google -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

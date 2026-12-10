@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 // Importação de ícones para cada categoria da stack e formação
 import { 
   Code2, 
@@ -9,29 +10,18 @@ import {
   GraduationCap 
 } from 'lucide-vue-next'
 import SectionLabel from '../ui/SectionLabel.vue'
+import { useLocale } from '../../composables/useLocale'
+
+const { t } = useLocale()
 
 // Dados da stack de tecnologias mapeados com ícones correspondentes
-const stack = [
-  { group: "Linguagens", icon: Code2, items: ["JavaScript", "TypeScript"] },
-  { group: "Front-End", icon: Layout, items: ["Vue.js", "React", "Tailwind CSS", "HTML5", "CSS3"] },
-  { group: "Desktop & Mobile", icon: Smartphone, items: ["Tauri", "Electron", "React Native", "Expo"] },
-  { group: "Back-End & DB", icon: Database, items: ["Node.js", "Supabase"] },
-  { group: "Ferramentas", icon: Wrench, items: ["Git", "GitHub", "Figma", "pnpm", "npm"] },
-]
-
-// Histórico de formação acadêmica e técnica
-const education = [
-  {
-    title: "Bacharelado em Ciência da Computação",
-    place: "Centro Universitário Estácio São Luís",
-    period: "Mar/2023 — Cursando",
-  },
-  {
-    title: "Técnico em Montagem e Manutenção de Computadores",
-    place: "IEMA",
-    period: "2019",
-  },
-]
+const stack = computed(() => [
+  { group: t.value.about.stackGroups.languages, icon: Code2, items: ['JavaScript', 'TypeScript'] },
+  { group: t.value.about.stackGroups.frontend, icon: Layout, items: ['Vue.js', 'React', 'Tailwind CSS', 'HTML5', 'CSS3'] },
+  { group: t.value.about.stackGroups.desktopMobile, icon: Smartphone, items: ['Tauri', 'Electron', 'React Native', 'Expo'] },
+  { group: t.value.about.stackGroups.backendDb, icon: Database, items: ['Node.js', 'Supabase'] },
+  { group: t.value.about.stackGroups.tools, icon: Wrench, items: ['Git', 'GitHub', 'Figma', 'pnpm', 'npm'] },
+])
 </script>
 
 <template>
@@ -40,23 +30,20 @@ const education = [
       
       <!-- Coluna Principal: Informações e Formação -->
       <div data-reveal class="reveal">
-        <SectionLabel>Sobre</SectionLabel>
+        <SectionLabel>{{ t.about.label }}</SectionLabel>
         
         <h2 class="text-4xl font-bold sm:text-5xl">
-          Interfaces com
+          {{ t.about.headingStart }}
           <br />
-          <span class="text-accent">propósito</span>.
+          <span class="text-accent">{{ t.about.headingAccent }}</span>.
         </h2>
         
         <p class="mt-6 text-muted-foreground">
-          Sou desenvolvedor front-end focado em soluções para web, desktop e mobile. Gosto de
-          transformar requisitos confusos em interfaces claras, rápidas e acessíveis — e de deixar
-          o código legível para quem vem depois.
+          {{ t.about.p1 }}
         </p>
         
         <p class="mt-4 text-muted-foreground">
-          Além do front, atuo com infraestrutura de TI e automação (PowerShell/Batch, redes,
-          servidores) — um diferencial que me ajuda a entender o sistema de ponta a ponta.
+          {{ t.about.p2 }}
         </p>
 
         <!-- Badge de Status Profissional -->
@@ -66,8 +53,8 @@ const education = [
             <span class="relative inline-flex size-2 rounded-full bg-accent" />
           </span>
           <span class="text-sm">
-            Assistente de TI @ FR Negócios
-            <span class="text-muted-foreground"> — Fev/2026 – atual</span>
+            {{ t.about.statusRole }}
+            <span class="text-muted-foreground">{{ t.about.statusPeriod }}</span>
           </span>
         </div>
 
@@ -75,11 +62,11 @@ const education = [
         <div class="mt-10">
           <p class="inline-flex items-center gap-2 font-display text-sm font-semibold">
             <GraduationCap class="size-4 text-accent" />
-            Formação
+            {{ t.about.educationTitle }}
           </p>
           <ul class="mt-4 space-y-4">
             <li
-              v-for="e in education"
+              v-for="e in t.about.education"
               :key="e.title"
               class="border-l border-border pl-4"
             >

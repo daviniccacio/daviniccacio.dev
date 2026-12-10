@@ -1,19 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 // Importação individual dos ícones necessários para navegação e tema (Tree-Shaking)
-import { Menu, X, Palette } from 'lucide-vue-next'
+import { Menu, X, Palette, Languages } from 'lucide-vue-next'
 import { useTheme } from '../../composables/useTheme'
+import { useLocale } from '../../composables/useLocale'
 
-// Importa a lógica de alternância de tema
+// Importa a lógica de alternância de tema e idioma
 const { currentTheme, toggleTheme } = useTheme()
+const { currentLocale, toggleLocale, t } = useLocale()
 
 // Mapeamento dos links de navegação da página
-const links = [
-  { href: '#sobre', label: 'Sobre' },
-  { href: '#experiencia', label: 'Experiência' },
-  { href: '#projetos', label: 'Projetos' },
-  { href: '#contato', label: 'Contato' },
-]
+const navIds = ['#sobre', '#experiencia', '#projetos', '#contato']
 
 // Estados reativos do componente
 const scrolled = ref(false)
@@ -57,7 +54,7 @@ onMounted(() => {
   // O parâmetro { passive: true } garante que a rolagem não seja bloqueada pela execução do JS
   window.addEventListener('scroll', onScroll, { passive: true })
 
-  const allTargets = ['#top', ...links.map((l) => l.href)]
+  const allTargets = ['#top', ...navIds]
   const sectionElements = allTargets
     .map((id) => document.querySelector(id))
     .filter((el): el is HTMLElement => el !== null)
@@ -104,7 +101,7 @@ onUnmounted(() => {
 
       <!-- Menu Desktop -->
       <ul class="hidden items-center gap-10 md:flex">
-        <li v-for="link in links" :key="link.href">
+        <li v-for="link in t.nav.links" :key="link.href">
           <a
             :href="link.href"
             class="text-sm transition-all duration-300"
@@ -120,14 +117,26 @@ onUnmounted(() => {
       </ul>
 
       <!-- Ações do Cabeçalho Desktop -->
-      <div class="hidden items-center gap-5 md:flex">
+      <div class="hidden items-center gap-3 md:flex">
+        <!-- Seletor de Idioma (PT / EN) -->
+        <button
+          type="button"
+          @click="toggleLocale()"
+          class="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface/50 px-3 font-mono text-xs font-medium text-muted-foreground transition-all duration-300 hover:border-accent hover:text-accent active:scale-95 cursor-pointer"
+          :title="t.nav.switchLocale"
+          :aria-label="t.nav.switchLocale"
+        >
+          <Languages class="size-3.5 text-accent" />
+          <span>{{ currentLocale.toUpperCase() }}</span>
+        </button>
+
         <!-- Botão de Tema Animado -->
         <button
           type="button"
           @click="toggleTheme($event)"
-          class="group relative flex size-9 items-center justify-center rounded-full border border-border bg-surface/50 text-muted-foreground transition-all duration-300 hover:border-accent hover:text-accent hover:scale-110 hover:shadow-[0_0_15px_var(--accent-glow)] active:scale-90"
-          :title="currentTheme === 'normal' ? 'Mudar para Tema Monocromático' : 'Mudar para Tema Padrão'"
-          :aria-label="currentTheme === 'normal' ? 'Mudar para Tema Monocromático' : 'Mudar para Tema Padrão'"
+          class="group relative flex size-9 items-center justify-center rounded-full border border-border bg-surface/50 text-muted-foreground transition-all duration-300 hover:border-accent hover:text-accent hover:scale-110 hover:shadow-[0_0_15px_var(--accent-glow)] active:scale-90 cursor-pointer"
+          :title="currentTheme === 'normal' ? t.nav.themeToMono : t.nav.themeToNormal"
+          :aria-label="currentTheme === 'normal' ? t.nav.themeToMono : t.nav.themeToNormal"
         >
           <!-- Animação do Ícone com Vue Transition -->
           <Transition name="icon-spin" mode="out-in">
@@ -138,19 +147,29 @@ onUnmounted(() => {
 
         <a
           href="#contato"
-          class="rounded-full border border-accent/40 px-5 py-2 text-sm font-medium text-accent transition-all hover:bg-accent hover:text-accent-foreground hover:shadow-[0_0_20px_var(--accent-glow)]"
+          class="ml-2 rounded-full border border-accent/40 px-5 py-2 text-sm font-medium text-accent transition-all hover:bg-accent hover:text-accent-foreground hover:shadow-[0_0_20px_var(--accent-glow)]"
         >
-          Falar comigo
+          {{ t.nav.talkToMe }}
         </a>
       </div>
 
-      <!-- Botão Menu Mobile + Ícone de Tema Mobile -->
-      <div class="flex items-center gap-3 md:hidden">
+      <!-- Botão Menu Mobile + Idioma + Ícone de Tema Mobile -->
+      <div class="flex items-center gap-2.5 md:hidden">
+        <button
+          type="button"
+          @click="toggleLocale()"
+          class="inline-flex h-9 items-center gap-1 rounded-full border border-border bg-surface/50 px-2.5 font-mono text-xs font-medium text-muted-foreground transition-all active:scale-90 cursor-pointer"
+          :aria-label="t.nav.switchLocale"
+        >
+          <Languages class="size-3.5 text-accent" />
+          <span>{{ currentLocale.toUpperCase() }}</span>
+        </button>
+
         <button
           type="button"
           @click="toggleTheme($event)"
-          class="group flex size-9 items-center justify-center rounded-full border border-border bg-surface/50 text-muted-foreground transition-all active:scale-90"
-          :aria-label="currentTheme === 'normal' ? 'Mudar para Tema Monocromático' : 'Mudar para Tema Padrão'"
+          class="group flex size-9 items-center justify-center rounded-full border border-border bg-surface/50 text-muted-foreground transition-all active:scale-90 cursor-pointer"
+          :aria-label="currentTheme === 'normal' ? t.nav.themeToMono : t.nav.themeToNormal"
         >
           <Transition name="icon-spin" mode="out-in">
             <Palette v-if="currentTheme === 'normal'" key="sparkles-mobile" class="size-4 text-accent" />
@@ -160,9 +179,9 @@ onUnmounted(() => {
 
         <button
           type="button"
-          :aria-label="open ? 'Fechar menu' : 'Abrir menu'"
+          :aria-label="open ? t.nav.closeMenu : t.nav.openMenu"
           :aria-expanded="open"
-          class="p-1 text-foreground"
+          class="p-1 text-foreground cursor-pointer"
           @click="open = !open"
         >
           <X v-if="open" class="size-5" />
@@ -176,7 +195,7 @@ onUnmounted(() => {
       v-if="open"
       class="flex flex-col gap-2 border-t border-border bg-background/95 px-6 py-5 backdrop-blur-xl md:hidden"
     >
-      <li v-for="link in links" :key="link.href">
+      <li v-for="link in t.nav.links" :key="link.href">
         <a
           :href="link.href"
           class="block py-2.5 text-base transition-colors"

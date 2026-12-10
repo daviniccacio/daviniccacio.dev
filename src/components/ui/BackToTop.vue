@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { ArrowUp } from 'lucide-vue-next'
+import { useLocale } from '../../composables/useLocale'
+
+const { t } = useLocale()
 
 const showButton = ref(false)
 
@@ -28,7 +31,7 @@ onUnmounted(() => {
       type="button"
       @click="scrollToTop"
       class="fixed bottom-6 right-6 z-40 flex size-11 items-center justify-center rounded-full border border-border bg-surface/80 text-foreground backdrop-blur-md shadow-xl transition-all hover:border-accent hover:text-accent hover:scale-110 active:scale-95"
-      aria-label="Voltar ao topo"
+      :aria-label="t.backToTop.ariaLabel"
     >
       <ArrowUp class="size-5" />
     </button>

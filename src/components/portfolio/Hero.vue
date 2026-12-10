@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // Importação individual dos ícones necessários (Tree-Shaking)
-import { ArrowDown, Github, Instagram, Linkedin } from 'lucide-vue-next'
+import { ArrowDown, FileDown, Github, Instagram, Linkedin } from 'lucide-vue-next'
 import { useTypewriter } from '../../composables/useTypewriter'
+import { useLocale } from '../../composables/useLocale'
 import TextScramble from '../ui/TextScramble.vue'
+
+const { t } = useLocale()
 
 // Lista de redes sociais com os componentes de ícones associados
 const socials = [
@@ -29,7 +32,7 @@ const typed = useTypewriter(["web", "desktop", "mobile"])
           <span class="relative inline-flex size-2 rounded-full bg-accent shadow-[0_0_8px_var(--accent-glow)]" />
         </span>
         
-        São Luís, Maranhão — Brasil
+        {{ t.hero.location }}
       </p>
 
       <!-- Título Principal com Efeito Scramble -->
@@ -55,8 +58,7 @@ const typed = useTypewriter(["web", "desktop", "mobile"])
 
       <!-- Descrição do Perfil -->
       <p data-reveal class="reveal mt-8 max-w-xl text-base text-muted-foreground sm:text-lg">
-        Construo interfaces eficientes, responsivas e intuitivas para web, desktop e mobile —
-        aplicando boas práticas de código e otimização de processos em projetos reais.
+        {{ t.hero.description }}
       </p>
 
       <!-- Botões de Ação -->
@@ -65,14 +67,22 @@ const typed = useTypewriter(["web", "desktop", "mobile"])
           href="#projetos"
           class="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground shadow-[0_0_40px_var(--accent-glow)] transition-transform hover:-translate-y-0.5"
         >
-          Ver Projetos
+          {{ t.hero.viewProjects }}
           <ArrowDown class="size-4 transition-transform group-hover:translate-y-0.5" />
+        </a>
+        <a
+          href="/cv-davi-nicacio.pdf"
+          download="CV-Davi-Nicacio.pdf"
+          class="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold transition-colors hover:border-accent/60 hover:text-accent"
+        >
+          <FileDown class="size-4" />
+          {{ t.hero.downloadCv }}
         </a>
         <a
           href="#contato"
           class="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold transition-colors hover:border-accent/60 hover:text-accent"
         >
-          Falar comigo
+          {{ t.hero.talkToMe }}
         </a>
       </div>
 
