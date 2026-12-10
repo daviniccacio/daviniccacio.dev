@@ -133,8 +133,8 @@ const activeProject = ref<Project | null>(null)
 </script>
 
 <template>
-  <section id="projetos" class="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
-    <!-- Cabeçalho da Seção e Abas de Filtro -->
+<section id="projetos" class="container-portfolio py-16 sm:py-24 lg:py-32">
+      <!-- Cabeçalho da Seção e Abas de Filtro -->
     <div data-reveal class="reveal flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <SectionLabel>{{ t.projects.label }}</SectionLabel>

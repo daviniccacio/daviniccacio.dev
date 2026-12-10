@@ -92,8 +92,8 @@ const handleSubmit = async () => {
     id="contato"
     class="grain mesh-hero relative overflow-hidden border-t border-border"
   >
-    <div class="mx-auto max-w-6xl px-5 py-28 sm:px-8 sm:py-36">
-      <div class="grid gap-14 lg:grid-cols-2">
+<div class="container-portfolio py-16 sm:py-24 lg:py-32">
+        <div class="grid gap-14 lg:grid-cols-2">
         <!-- Coluna Esquerda: Chamada e Botões Rápidos -->
         <div data-reveal class="reveal">
           <SectionLabel>{{ t.contact.label }}</SectionLabel>

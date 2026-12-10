@@ -103,8 +103,8 @@ onUnmounted(() => {
         : 'bg-transparent'
     "
   >
-    <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 sm:px-10">
-      <!-- Marca Principal -->
+<nav class="container-portfolio flex items-center justify-between py-4 sm:py-5">
+        <!-- Marca Principal -->
       <a href="#top" class="font-display text-base font-bold tracking-tight transition-transform hover:scale-105">
         daviniccacio<span class="text-accent">.</span>dev
       </a>

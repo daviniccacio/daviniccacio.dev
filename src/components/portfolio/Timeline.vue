@@ -8,8 +8,8 @@ const { t } = useLocale()
 </script>
 
 <template>
-  <section id="experiencia" class="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
-    <div data-reveal class="reveal">
+<section id="experiencia" class="container-portfolio py-16 sm:py-24 lg:py-32">
+      <div data-reveal class="reveal">
       <SectionLabel>{{ t.timeline.label }}</SectionLabel>
       <h2 class="max-w-lg text-4xl font-bold sm:text-5xl">{{ t.timeline.heading }}</h2>
     </div>
